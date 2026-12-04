@@ -34,11 +34,11 @@ def parse_args():
                    help="CPU clock frequency in GHz, used to estimate cycles from CPU time")
     p.add_argument("--sizes", default="1000,5000,10000,50000,100000",
                    help="comma-separated input sizes (default: %(default)s)")
-    p.add_argument("--repeats", type=int, default=3,
+    p.add_argument("--repeats", type=int, default=5,
                    help="runs per (algorithm, input, size) (default: %(default)s)")
-    p.add_argument("--time-budget", type=float, default=30.0,
-                   help="seconds; a pair predicted to exceed this at the next size "
-                        "is skipped from then on (default: %(default)s)")
+    p.add_argument("--time-budget", type=float, default=None,
+                   help="seconds; if set, a pair predicted to exceed this at the next "
+                        "size (assuming O(n^2) growth) is skipped from then on")
     p.add_argument("--seed", type=int, default=0, help="RNG seed (default: %(default)s)")
     p.add_argument("--algorithms", default=",".join(SORTERS),
                    help="comma-separated subset of: " + ", ".join(SORTERS))
@@ -93,8 +93,8 @@ def benchmark(args):
                 base = {"algorithm": alg, "input": name, "size": n}
 
                 # Predict this size from the last one assuming worst-case O(n^2);
-                # quadratic blow-ups get skipped instead of running for hours.
-                if not over_budget and last_secs is not None:
+                # with --time-budget set, quadratic blow-ups get skipped instead of running for hours.
+                if args.time_budget is not None and not over_budget and last_secs is not None:
                     over_budget = last_secs * (n / last_n) ** 2 > args.time_budget
                 if over_budget:
                     rows.append({**base, "repeat": 0, "status": "skipped"})
@@ -112,7 +112,7 @@ def benchmark(args):
                     if res["status"] != "ok":
                         break
                     walls.append(res["wall_ns"])
-                    if res["wall_ns"] / 1e9 > args.time_budget:
+                    if args.time_budget is not None and res["wall_ns"] / 1e9 > args.time_budget:
                         break
 
                 rows.extend(runs)

@@ -1,5 +1,6 @@
 import random
 import math
+import sys
 from collections import Counter
 import pytest
 from inputs import generateDuplicates, generateBackwards, generateRandom, generateKiller
@@ -194,6 +195,16 @@ def is_correctly_sorted(original, result):
 ### TESTING & VALIDATION ###
 
 TEST_SIZES = [0, 1, 2, 3, 10, 1000]
+
+
+@pytest.fixture(autouse=True)
+def deep_recursion():
+    """Quicksort recurses n deep on adversarial inputs, past Python's default
+    limit of 1000. Raise the limit for each test, then restore it."""
+    old_limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(10_000)
+    yield
+    sys.setrecursionlimit(old_limit)
 
 
 @pytest.mark.parametrize("size", TEST_SIZES)
