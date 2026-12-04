@@ -3,10 +3,11 @@ import math
 import sys
 from collections import Counter
 import pytest
-from inputs import generateDuplicates, generateBackwards, generateRandom, generateKiller
+from inputs import generateDuplicates, generateBackwards, generateRandom, generateKiller, generateSorted, generateEqual
 
 
 # pivot functions
+# All pivots run in O(1) time
 def firstPivot(arr, l, h):
     return l
 
@@ -33,12 +34,12 @@ def medianPivot(arr, low, high):
 
 def partition(a, low, high, pivotFunc):
     pivot = pivotFunc(a, low, high)
-    # # TODO: remove the below debug line so timings aren't skewed.
-    # print("bad") if medianPivot(a,low,high) != midpointPivot(a,low,high) else None
     a[pivot], a[high] = a[high], a[pivot]
     pivot, wall = a[high], low
     comparisons = 0
     swaps = 0
+
+    # Big O(n) to loop from low to high, maximum being the entire array length
     for j in range(low, high):
         comparisons += 1
         if a[j] <= pivot:
@@ -53,14 +54,18 @@ def quicksort(arr, start, stop, pivotFunc=firstPivot):
     if start >= stop:
         return 0, 0 
 
+    # Big O(n) from partitioning
     p, partition_comparisons, partition_swaps = partition(arr, start, stop, pivotFunc)
 
+    # Problem is split in half on each call and runs two recursive callls 2T(n/2)
     left_comps, left_swaps = quicksort(arr, start, p - 1, pivotFunc)
     right_comps, right_swaps = quicksort(arr, p + 1, stop, pivotFunc)
 
+    # O(1) to add comparisons and swaps
     total_comparisons = partition_comparisons + left_comps + right_comps
     total_swaps = partition_swaps + left_swaps + right_swaps
 
+    # Master theorem: T(n) = 2T(n/2) + O(n) => o(nlogn)
     return total_comparisons, total_swaps
 
 # Note: mergesort never exchanges elements, so its "swaps" count is the number
@@ -176,8 +181,8 @@ SORTERS = {
 INPUTS = {
     "random":     generateRandom,
     "backwards":  generateBackwards,
-    "sorted":     lambda n: list(range(1, n + 1)),
-    "equal":      lambda n: [7] * n,
+    "sorted":     generateSorted,
+    "equal":      generateEqual,
     "duplicates": lambda n: generateDuplicates(n, n // 2, max(1, n // 10)),
     "killer":     generateKiller,
 }

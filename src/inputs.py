@@ -2,7 +2,7 @@ import random
 import math
 import matplotlib.pyplot as plt
 
-MAX_VALUE_MULTIPLIER = 2
+MAX_VALUE_MULTIPLIER = 3
 
 def generateDuplicates(size, numDuplicates, maxValue, numGroups=3):
     """Generates a list of size 'size', with "numDuplicates" duplicates split 
@@ -12,11 +12,14 @@ def generateDuplicates(size, numDuplicates, maxValue, numGroups=3):
     arr = []
     groupSize = numDuplicates//numGroups
 
+    # O(n) to loop over groups to add duplicates, worst case is the entire length
     for _ in range(numGroups):
         value = random.randint(1, maxValue)
         arr.extend([value] * groupSize)
 
+    # O(n) to loop over the rest of the capacity to fill the array, worst case is the entire length
     arr.extend(random.randint(1, maxValue) for _ in range(size - numGroups*groupSize))
+    # O(n) to shuffle the array
     random.shuffle(arr)
     return arr
 
@@ -30,17 +33,30 @@ def generateRandom(size):
     # runtime of O(n)
     return [int(random.uniform(1, size*MAX_VALUE_MULTIPLIER)) for _ in range(size)]
 
-def generateKiller(size,m,s="SAWTOOTH"): # from the McIlroy paper i found
+def generateSorted(size):
+    # O(n) to loop over the size of the array
+    return [n for n in range(size)]
+
+def generateEqual(size):
+    # O(n) to loop over the size of the array
+    return [67 for _ in range(size)]
+
+def generateKiller(size,m=None,s="SAWTOOTH"): # from the McIlroy paper i found
     # m is just a value that is increased in the original paper like
     # for (m = 1; m < 2*n; m *= 2)
+    if m is None:
+        m = size/2
+        
     arr = [0]*size
     i, j = 0, 0; 
     k = 1;
+
+    # O(n) to loop over the size of the array
     for i in range(size):
         if s == "SAWTOOTH": arr[i] = i % m
         elif s == "STAGGER":  arr[i] = (i * m + i) % size
         elif s == "PLATEAU":  arr[i] = min(i, m)
-        elif "SHUFFLE": # lower values of m seem to be more interesting for this one
+        elif s == "SHUFFLE": # lower values of m seem to be more interesting for this one
             if random.randrange(m) != 0:
                 j += 2
                 arr[i] = j
@@ -89,8 +105,9 @@ if __name__ == "__main__":
     
     killer_arrays = "SAWTOOTH","STAGGER","PLATEAU","SHUFFLE"
     for name in killer_arrays:
-        arr = generateKiller(size,size//5,name)
-        print(f"{name}: {arr}")
-        plt.bar([n for n in range(size)],arr)
-        plt.savefig(f"graphs/{name}.png", dpi=300, bbox_inches="tight")
-        plt.cla()
+        for m in range(1, 2*size, 10):
+            arr = generateKiller(size,m,name)
+            print(f"{name}: {arr}")
+            plt.bar([n for n in range(size)],arr)
+            plt.savefig(f"graphs/m/{name}_{m}.png", dpi=300, bbox_inches="tight")
+            plt.cla()
