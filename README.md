@@ -34,4 +34,4 @@ Run with `--help` for everything.
 Timing includes the overhead of the operation counters. It's the same for every algorithm, so comparisons between them are fair.
 
 ## To make the plots:
-`python src/plot.py` reads `results.csv` and writes one `time_vs_n_<input>.png` and one `comparisons_<input>.png` per input type, plus `killer_vs_random.png` once killer inputs exist, to `plots/`.
+`python src/plot.py` reads `results.csv` and writes one `time_vs_n_<input>.png` and one `comparisons_<input>.png` per input type, plus a `<pattern>_vs_random.png` for each of the sawtooth, stagger, plateau and shuffle inputs, to `graphs/`.

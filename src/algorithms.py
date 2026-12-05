@@ -184,7 +184,10 @@ INPUTS = {
     "sorted":     generateSorted,
     "equal":      generateEqual,
     "duplicates": lambda n: generateDuplicates(n, n // 2, max(1, n // 10)),
-    "killer":     generateKiller,
+    "sawtooth":   lambda n: generateKiller(n, max(1, n // 2), "SAWTOOTH"),
+    "stagger":    lambda n: generateKiller(n, max(1, n // 2), "STAGGER"),
+    "plateau":    lambda n: generateKiller(n, max(1, n // 2), "PLATEAU"),
+    "shuffle":    lambda n: generateKiller(n, max(1, n // 2), "SHUFFLE"),
 }
 
 

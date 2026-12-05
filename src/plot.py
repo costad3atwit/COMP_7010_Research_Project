@@ -33,7 +33,8 @@ RESULTS_PATH = os.path.join(PROJECT_ROOT, "results.csv")
 OUT_DIR = os.path.join(PROJECT_ROOT, "graphs")
 
 ALGORITHM_ORDER = list(STYLES)
-INPUT_ORDER = ["random", "sorted", "backwards", "equal", "duplicates", "killer"]
+PATTERNS = ["sawtooth", "stagger", "plateau", "shuffle"]
+INPUT_ORDER = ["random", "sorted", "backwards", "equal", "duplicates"] + PATTERNS
 QUICKSORTS = [a for a in ALGORITHM_ORDER if a.startswith("quicksort")]
 
 
@@ -137,26 +138,28 @@ def plot_comparisons(medians, out_dir):
         _save(fig, ax, out_dir, f"comparisons_{input_name}.png")
 
 
-def plot_killer(medians, out_dir):
-    """Quicksort variants on the McIlroy killer input (solid) vs. the same
-    variants on random input (dotted), in one figure: killer_vs_random.png."""
-    if not any(i == "killer" for (_, i, _) in medians):
-        print("skip killer plot: no 'killer' rows in the results yet")
-        return
+def plot_patterns(medians, out_dir):
+    """Quicksort variants on each Bentley & McIlroy pattern (solid) vs. the same
+    variants on random input (dotted). One figure per pattern: <pattern>_vs_random.png."""
+    present = {i for (_, i, _) in medians}
+    for pattern in PATTERNS:
+        if pattern not in present:
+            print(f"skip {pattern} plot: no '{pattern}' rows in the results yet")
+            continue
 
-    fig, ax = _new_figure()
-    for alg in QUICKSORTS:
-        style = STYLES[alg]
-        for input_name, linestyle, width in (("killer", "-", 2), ("random", ":", 1.5)):
-            sizes, ns = _series(medians, alg, input_name)
-            if sizes:
-                ax.plot(sizes, [v / 1e6 for v in ns], label=f"{alg} ({input_name})",
-                        color=style["color"], marker=style["marker"],
-                        linestyle=linestyle, linewidth=width, markersize=6)
-    _style_axes(ax, "Quicksort variants: killer input (solid) vs. random input (dotted)")
-    ax.set_xlabel("input size n")
-    ax.set_ylabel("median wall time (ms)")
-    _save(fig, ax, out_dir, "killer_vs_random.png", legend_cols=2)
+        fig, ax = _new_figure()
+        for alg in QUICKSORTS:
+            style = STYLES[alg]
+            for input_name, linestyle, width in ((pattern, "-", 2), ("random", ":", 1.5)):
+                sizes, ns = _series(medians, alg, input_name)
+                if sizes:
+                    ax.plot(sizes, [v / 1e6 for v in ns], label=f"{alg} ({input_name})",
+                            color=style["color"], marker=style["marker"],
+                            linestyle=linestyle, linewidth=width, markersize=6)
+        _style_axes(ax, f"Quicksort variants: {pattern} input (solid) vs. random input (dotted)")
+        ax.set_xlabel("input size n")
+        ax.set_ylabel("median wall time (ms)")
+        _save(fig, ax, out_dir, f"{pattern}_vs_random.png", legend_cols=2)
 
 
 def main():
@@ -170,7 +173,7 @@ def main():
 
     plot_time_vs_n(wall, OUT_DIR)
     plot_comparisons(comparisons, OUT_DIR)
-    plot_killer(wall, OUT_DIR)
+    plot_patterns(wall, OUT_DIR)
 
 
 if __name__ == "__main__":
