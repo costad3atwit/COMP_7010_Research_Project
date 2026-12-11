@@ -110,8 +110,7 @@ def plot_time_vs_n(medians, out_dir):
             if sizes:
                 ax.plot(sizes, [v / 1e6 for v in ns], label=alg,
                         linewidth=2, markersize=7, **STYLES[alg])
-        _style_axes(ax, f"Running time vs. input size: {input_name} input\n"
-                        "(a line that stops early went over the time budget)")
+        _style_axes(ax, f"Running time vs. input size: {input_name} input\n")
         ax.set_xlabel("input size n")
         ax.set_ylabel("median wall time (ms)")
         _save(fig, ax, out_dir, f"time_vs_n_{input_name}.png")
